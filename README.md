@@ -21,3 +21,13 @@ mvn test-compile org.pitest:pitest-maven:mutationCoverage   # тайлан: targ
 ```
 
 Дэлгэрэнгүйг лабораторийн удирдамжаас харна уу.
+
+
+
+## Хэсэг 3
+
+| Алдаа № | Мөр/код                          | Спецификаци юу гэдэг                         | Тест яаж барив                                                                                                   | Төрөл   |
+| ------- | -------------------------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ------- |
+| 1       | 36 `if (age <= 6) {`             | 0 <= age <= 5 бол 0; 6 <= age <= 17 бол 5000 | `TicketPricingTest.basePriceValidAges:96 T4 ==> expected: <5000> but was: <0>`                                   | зааг    |
+| 2       | 42 `if (age > 65) {`             | 65 <= age <= 120 бол 4000                    | `TicketPricingTest.basePriceValidAges:96 T8 ==> expected: <4000> but was: <10000>`                               | зааг    |
+| 3       | 55 `price = price + price / 20;` | weekend үнэн бол суурь үнэ дээр 20% нэмэгдэл | `TicketPricingTest.finalPriceValidArguments:123 T16 ==> expected: <12000> but was: <10500>` + T17, T18, T20, T21 | тогтмол |

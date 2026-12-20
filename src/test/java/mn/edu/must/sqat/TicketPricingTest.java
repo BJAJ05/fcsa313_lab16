@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 /**
  * ЭХЛЭЛИЙН тестүүд — ангиудын ДУНДААС авсан "аюулгүй" утгууд.
@@ -66,5 +68,58 @@ class TicketPricingTest {
     @DisplayName("finalPrice: 10 хүний бүлэг, энгийн өдөр 8500")
     void groupDiscountWeekday() {
         assertEquals(8500, tp.finalPrice(30, false, 10));
+    }
+
+    @ParameterizedTest(name = "{0}: basePrice({1}) exception")
+    @DisplayName("basePrice: хүчингүй age exception")
+    @CsvSource({
+            "T1, -1",
+            "T10, 121"
+    })
+    void basePriceInvalidAges(String id, int age) {
+        assertThrows(IllegalArgumentException.class, () -> tp.basePrice(age), id);
+    }
+
+    @ParameterizedTest(name = "{0}: basePrice({1}) = {2}")
+    @DisplayName("basePrice: зааг утгууд")
+    @CsvSource({
+            "T2, 0, 0",
+            "T3, 5, 0",
+            "T4, 6, 5000",
+            "T5, 17, 5000",
+            "T6, 18, 10000",
+            "T7, 64, 10000",
+            "T8, 65, 4000",
+            "T9, 120, 4000"
+    })
+    void basePriceValidAges(String id, int age, int expected) {
+        assertEquals(expected, tp.basePrice(age), id);
+    }
+
+    @ParameterizedTest(name = "{0}: finalPrice({1}, {2}, {3}) exception")
+    @DisplayName("finalPrice: хүчингүй groupSize exception")
+    @CsvSource({
+            "T11, 20, false, 0",
+            "T15, 20, true, 0"
+    })
+    void finalPriceInvalidGroupSizes(String id, int age, boolean weekend, int groupSize) {
+        assertThrows(IllegalArgumentException.class, () -> tp.finalPrice(age, weekend, groupSize), id);
+    }
+
+    @ParameterizedTest(name = "{0}: finalPrice({1}, {2}, {3}) = {4}")
+    @DisplayName("finalPrice: зааг утгууд")
+    @CsvSource({
+            "T12, 20, false, 1, 10000",
+            "T13, 20, false, 9, 10000",
+            "T14, 20, false, 10, 8500",
+            "T16, 20, true, 1, 12000",
+            "T17, 20, true, 9, 12000",
+            "T18, 20, true, 10, 10200",
+            "T19, 3, true, 12, 0",
+            "T20, 10, true, 12, 5100",
+            "T21, 70, true, 12, 4080"
+    })
+    void finalPriceValidArguments(String id, int age, boolean weekend, int groupSize, int expected) {
+        assertEquals(expected, tp.finalPrice(age, weekend, groupSize), id);
     }
 }
